@@ -14,12 +14,15 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--desk);color:var(--bar-ink);font:400 13px/1.4 var(--f);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit}
-.wrap{width:100%;max-width:520px;margin:0 auto;padding:6px}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;max-width:508px;margin:0 auto 6px}
-.bbar{display:flex;justify-content:center;margin-top:10px}
-.bar button,.bbar button{font:600 11px var(--f);background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:3px 10px;cursor:pointer;opacity:.85}
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding:6px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;max-width:1028px;margin:0 auto 6px}
+.bar button{font:600 11px var(--f);background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:3px 10px;cursor:pointer;opacity:.85}
+.main{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+@media (min-width:760px){.main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.main.solo{grid-template-columns:minmax(0,520px);justify-content:center}
+.main[hidden]{display:none}
 .sticky{background:var(--note);color:var(--ink);padding:clamp(9px,2.6vw,15px);box-shadow:var(--shadow);border-radius:8px;position:relative;min-width:0}
-.sticky.blue{background:var(--note2);margin-top:10px}
+.sticky.blue{background:var(--note2)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .when{display:flex;align-items:baseline;gap:2px 8px;flex-wrap:wrap;min-width:0}
 .dow{font:700 clamp(14px,4.4vw,17px)/1.2 var(--f);letter-spacing:-.01em}
@@ -150,10 +153,11 @@ input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
 <body>
 <div class="wrap">
   <div class="bar"><button id="journalBtn"></button><button id="floatBtn" hidden></button></div>
-  <div class="sticky" id="note"></div>
+  <div class="main" id="main">
+    <div class="sticky" id="note"></div>
+    <div class="sticky blue setup" id="setup"></div>
+  </div>
   <div class="jr" id="journal" hidden></div>
-  <div class="sticky blue setup" id="setup" hidden></div>
-  <div class="bbar"><button id="toggleSetup"></button></div>
   <input type="file" id="imp" accept=".json,application/json" hidden>
   <div class="credit">DailyTask © 2026 fadhlihsani</div>
 </div>
@@ -327,9 +331,6 @@ function renderNote(refocus){
 
 function renderSetup(){
   $('floatBtn').textContent=tr('float');
-  $('setup').hidden=!S.setup;
-  $('toggleSetup').textContent=S.setup?tr('close'):tr('setup');
-  if(!S.setup)return;
   const P=S.profile,days=L[S.lang].days;
   $('setup').innerHTML=`<div class="srow"><div><h2>Bahasa / Language</h2><select data-lang="1" aria-label="Language"><option value="id" ${S.lang==='id'?'selected':''}>Bahasa Indonesia</option><option value="en" ${S.lang==='en'?'selected':''}>English</option></select></div>`+
   `<div><h2>${tr('color')}</h2><div class="sw">${Object.keys(THEMES).map(k=>`<button class="swb${S.theme===k?' on':''}" data-th="${k}" style="background:${THEMES[k][0]}" title="${L[S.lang].th[k]}" aria-label="${L[S.lang].th[k]}"></button>`).join('')}</div></div></div>`+
@@ -406,14 +407,15 @@ function commit(key,val){
   editing=null;save();renderNote();
 }
 
-$('toggleSetup').onclick=()=>{S.setup=!S.setup;if(S.setup)journalOpen=false;save();renderSetup();renderJournal();if(S.setup)$('setup').scrollIntoView({behavior:'smooth'})};
-$('journalBtn').onclick=()=>{journalOpen=!journalOpen;if(journalOpen){S.setup=false;save();renderSetup()}renderJournal();window.scrollTo(0,0)};
+$('journalBtn').onclick=()=>{journalOpen=!journalOpen;renderJournal();window.scrollTo(0,0)};
 
 let journalOpen=false;
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
 function applyViews(){
   $('journal').hidden=!journalOpen;
   $('journalBtn').textContent=journalOpen?tr('back'):tr('journal');
+  $('main').hidden=journalOpen;
+  $('main').classList.toggle('solo',!!pipDoc);
   noteEl.hidden=journalOpen&&!pipDoc;
   document.querySelector('.wrap').classList.toggle('wide',journalOpen&&!pipDoc);
 }
@@ -670,7 +672,7 @@ if(window.documentPictureInPicture){
       const w=pip.document.createElement('div');w.className='wrap';w.appendChild(noteEl);w.appendChild(creditEl);
       pip.document.body.appendChild(w);
       pipDoc=pip.document;applyTheme();applyViews();
-      pip.addEventListener('pagehide',()=>{pipDoc=null;$('journal').before(noteEl);$('imp').after(creditEl);applyViews()});
+      pip.addEventListener('pagehide',()=>{pipDoc=null;$('setup').before(noteEl);$('imp').after(creditEl);applyViews()});
     }catch(err){}
   };
 }
