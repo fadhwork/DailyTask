@@ -15,7 +15,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--desk);color:var(--bar-ink);font:400 13px/1.4 var(--f);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font-family:inherit}
 .wrap{width:100%;max-width:520px;margin:0 auto;padding:6px}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:6px;max-width:508px;margin:0 auto 6px}
 .bbar{display:flex;justify-content:center;margin-top:10px}
 .bar button,.bbar button{font:600 11px var(--f);background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:3px 10px;cursor:pointer;opacity:.85}
 .sticky{background:var(--note);color:var(--ink);padding:clamp(9px,2.6vw,15px);box-shadow:var(--shadow);border-radius:8px;position:relative;min-width:0}
@@ -407,7 +407,7 @@ function commit(key,val){
 }
 
 $('toggleSetup').onclick=()=>{S.setup=!S.setup;if(S.setup)journalOpen=false;save();renderSetup();renderJournal();if(S.setup)$('setup').scrollIntoView({behavior:'smooth'})};
-$('journalBtn').onclick=()=>{journalOpen=!journalOpen;if(journalOpen){S.setup=false;save();renderSetup()}renderJournal();if(journalOpen)$('journal').scrollIntoView({behavior:'smooth'})};
+$('journalBtn').onclick=()=>{journalOpen=!journalOpen;if(journalOpen){S.setup=false;save();renderSetup()}renderJournal();window.scrollTo(0,0)};
 
 let journalOpen=false;
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
