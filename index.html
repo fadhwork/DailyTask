@@ -65,12 +65,14 @@ li.drag{background:rgba(255,255,255,.5);box-shadow:0 4px 12px rgba(0,0,0,.22);bo
 .foot{justify-content:space-between;flex-wrap:wrap}
 .lft,.btns{display:flex;align-items:center;gap:6px}
 .foot button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.foot button.ico{padding:6px 8px;display:inline-flex;align-items:center;justify-content:center}
 .ed{flex:1;min-width:0;margin:3px 0}
 .prog{font:600 11px var(--f);color:var(--soft)}
 .bartrack{height:3px;background:var(--line);border-radius:2px;margin-top:7px;overflow:hidden}
 .bartrack i{display:block;height:100%;background:var(--accent);transition:width .25s}
-.alert{display:flex;align-items:center;gap:6px;background:var(--ink);color:var(--note);border-radius:6px;padding:6px 10px;margin-bottom:8px;font:600 12px var(--f);justify-content:center}
+.alert{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--note);border-radius:6px;padding:6px 10px;margin-bottom:8px;font:600 12px var(--f);justify-content:center}
 .alert span{flex:1;min-width:0;text-align:center}
+.alert button{font:600 11px var(--f);background:var(--note);color:var(--ink);border:0;border-radius:5px;padding:3px 9px;cursor:pointer;flex:none}
 .pop{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:10px;z-index:20}
 .popbox{background:var(--note2);color:var(--ink);border-radius:10px;box-shadow:var(--shadow);padding:12px;width:min(360px,100%);max-height:100%;overflow:auto}
 .pt{font:700 15px var(--f);letter-spacing:-.01em}
@@ -92,6 +94,15 @@ li.drag{background:rgba(255,255,255,.5);box-shadow:0 4px 12px rgba(0,0,0,.22);bo
 .srow select{margin-bottom:0}
 .pfrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:5px}
 .setup .pfrow .pf{width:100%;min-width:0;margin-bottom:0}
+.wkgrid{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:460px){.wkgrid{grid-template-columns:1fr 1fr}}
+.wkday{display:flex;flex-direction:column;min-width:0}
+.wkday:last-child{grid-column:1/-1}
+.wkday label.d{display:flex;align-items:center;gap:6px;margin:0 0 3px}
+.wkday textarea{min-height:54px;margin-bottom:0}
+.wkday.now label.d{color:var(--accent)}
+.wkday.now textarea{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wktag{font:600 10px var(--f);background:var(--accent);color:#fff;border-radius:8px;padding:1px 6px}
 .credit{margin-top:10px;text-align:center;font:500 10px var(--f);opacity:.55}
 .nt{display:flex;align-items:center;gap:5px;background:none;border:0;color:var(--soft);font:600 11px var(--f);cursor:pointer;padding:8px 0 0}
 .nt svg{transition:transform .15s}
@@ -187,7 +198,7 @@ const L={
   allDone:'All done.',nOf:'{d} of {t} done',carry:'Move unfinished tasks to the next work day',
   cTitle:'Carry over to {day}',cHint:'Unfinished tasks are ticked. Untick any you want to leave.',cancel:'Cancel',cGo:'Carry over',moved:'{n} moved',there:'already there',
   rename:'Rename task',del:'Delete task',save:'Save',copyPagi:'Copy morning report',copySore:'Copy evening report with progress',
-  copied:'Copied ✓',fail:'Copy failed',
+  copied:'Copied ✓',fail:'Copy failed',active:'Active',deleted:'Task deleted',undo:'Undo',share:'Share / WhatsApp',wa:'WhatsApp ↗',
   report:'Report details',nama:'Name',jabatan:'Position',dept:'Department',
   week:'Your week',weekHint:'One task per line. Start a line with - for a sub task.',linePh:'One task per line',
   days:['Sunday (Minggu)','Monday (Senin)','Tuesday (Selasa)','Wednesday (Rabu)','Thursday (Kamis)','Friday (Jumat)','Saturday (Sabtu)']},
@@ -196,7 +207,7 @@ const L={
   allDone:'Semua selesai.',nOf:'{d} dari {t} selesai',carry:'Pindahkan tugas yang belum selesai ke hari kerja berikutnya',
   cTitle:'Pindahkan ke {day}',cHint:'Tugas yang belum selesai sudah tercentang. Hapus centang kalau tidak mau dipindahkan.',cancel:'Batal',cGo:'Pindahkan',moved:'{n} dipindah',there:'sudah ada',
   rename:'Ubah nama tugas',del:'Hapus tugas',save:'Simpan',copyPagi:'Salin laporan pagi',copySore:'Salin laporan sore beserta progres',
-  copied:'Tersalin ✓',fail:'Gagal menyalin',
+  copied:'Tersalin ✓',fail:'Gagal menyalin',active:'Aktif',deleted:'Tugas dihapus',undo:'Batalkan',share:'Bagikan / WhatsApp',wa:'Kirim WA ↗',
   report:'Data laporan',nama:'Nama',jabatan:'Jabatan',dept:'Departemen',
   week:'Jadwal mingguan',weekHint:'Satu tugas per baris. Awali dengan - untuk sub tugas.',linePh:'Satu tugas per baris',
   days:['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu']}};
@@ -263,7 +274,7 @@ function dayItems(date){
   its.forEach(i=>{i.closed=i.st==='finish'||i.st==='reject'});
   return its;
 }
-let seq=0,notesOpen=false,editing=null,carryList=null,carryTarget='',greet='',gTok=0,lastToday=today();
+let seq=0,notesOpen=false,editing=null,carryList=null,carryTarget='',greet='',greetAct=null,lastDel=null,gTok=0,lastToday=today();
 
 function report(kind,date){
   date=date||view;
@@ -290,6 +301,7 @@ async function copyText(t,btn){
 const svg=p=>`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICON_EDIT=svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>');
 const ICON_DEL=svg('<path d="M6 6l12 12M18 6L6 18"/>');
+const ICON_SHARE=svg('<path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>');
 const GRIP='<svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><g fill="currentColor"><circle cx="2.5" cy="2.5" r="1.4"/><circle cx="7.5" cy="2.5" r="1.4"/><circle cx="2.5" cy="7" r="1.4"/><circle cx="7.5" cy="7" r="1.4"/><circle cx="2.5" cy="11.5" r="1.4"/><circle cx="7.5" cy="11.5" r="1.4"/></g></svg>';
 const row=it=>{
   const c=it.sub?'sb':(it.hasSubs?'mn':'');
@@ -320,15 +332,24 @@ function renderNote(refocus){
   const hid=(S.hidden||{})[view]||[],hc=hid.length?parseRoutine(d).filter(r=>hid.includes(r.key)||(r.sub&&hid.includes(r.par))).length:0;
   h+=`<div class="tools"><button class="nt${notesOpen?' open':''}" data-nt="1" aria-expanded="${notesOpen}">${svg('<path d="M9 6l6 6-6 6"/>')}${tr('ntl')} <span class="ntc">${nc?'· '+nc:''}</span></button>${hc?`<button class="nt" data-rs="1">${tr('restore',{n:hc})}</button>`:''}</div>`;
   if(notesOpen)h+=`<div class="notes"><label for="nk">${tr('kend')}</label><textarea id="nk" data-n="k" placeholder="${tr('nph')}">${esc(N.k||'')}</textarea><label for="ns">${tr('solu')}</label><textarea id="ns" data-n="s" placeholder="${tr('nph')}">${esc(N.s||'')}</textarea></div>`;
-  h+=`<div class="foot"><span class="lft"><span class="prog">${total?(dn===total?tr('allDone'):tr('nOf',{d:dn,t:total})):''}</span>${total>dn?`<button id="carryBtn" class="alt" data-l="→" title="${tr('carry')}" aria-label="${tr('carry')}">→</button>`:''}</span><span class="btns"><button id="lapPagi" data-l="LAP ☀️" title="${tr('copyPagi')}"${am?'':' class="alt"'}>LAP ☀️</button><button id="lapSore" data-l="LAP 🌙" title="${tr('copySore')}"${am?' class="alt"':''}>LAP 🌙</button></span></div>`;
+  h+=`<div class="foot"><span class="lft"><span class="prog">${total?(dn===total?tr('allDone'):tr('nOf',{d:dn,t:total})):''}</span>${total>dn?`<button id="carryBtn" class="alt" data-l="→" title="${tr('carry')}" aria-label="${tr('carry')}">→</button>`:''}</span><span class="btns"><button id="lapPagi" data-l="LAP ☀️" title="${tr('copyPagi')}"${am?'':' class="alt"'}>LAP ☀️</button><button id="lapSore" data-l="LAP 🌙" title="${tr('copySore')}"${am?' class="alt"':''}>LAP 🌙</button><button id="shareBtn" class="alt ico" title="${tr('share')}" aria-label="${tr('share')}">${ICON_SHARE}</button></span></div>`;
   if(total)h+=`<div class="bartrack"><i style="width:${Math.round(dn/total*100)}%"></i></div>`;
   const pop=carryList?`<div class="pop"><div class="popbox"><div class="pt">${tr('cTitle',{day:parse(carryTarget).toLocaleDateString(loc(),{weekday:'long'})})}</div><p>${tr('cHint')}</p><ul>${carryList.map(crow).join('')}</ul><div class="pb"><button id="carryNo">${tr('cancel')}</button><button id="carryGo">${tr('cGo')}</button></div></div></div>`:'';
-  const banner=greet?`<div class="alert ok"><span>${esc(greet)}</span></div>`:'';
-  noteEl.innerHTML=banner+h+pop;
+  noteEl.innerHTML=bannerHtml()+h+pop;
+  markActiveDay();
   const ed=noteEl.querySelector('#edIn');
   if(ed){ed.focus();ed.select()}else if(refocus)noteEl.querySelector('#newTask').focus();
 }
 
+function markActiveDay(){
+  const wd=parse(view).getDay(),tag=view===today()?tr('today'):tr('active');
+  document.querySelectorAll('.wkday').forEach(el=>{
+    const on=+el.dataset.wk===wd;
+    el.classList.toggle('now',on);
+    const b=el.querySelector('.wktag');
+    if(b){b.hidden=!on;b.textContent=tag}
+  });
+}
 function renderSetup(){
   $('floatBtn').textContent=tr('float');
   const P=S.profile,days=L[S.lang].days;
@@ -336,8 +357,9 @@ function renderSetup(){
   `<div><h2>${tr('color')}</h2><div class="sw">${Object.keys(THEMES).map(k=>`<button class="swb${S.theme===k?' on':''}" data-th="${k}" style="background:${THEMES[k][0]}" title="${L[S.lang].th[k]}" aria-label="${L[S.lang].th[k]}"></button>`).join('')}</div></div></div>`+
   `<h2>${tr('report')}</h2><div class="pfrow">`+
   ['nama','jabatan','dept'].map(k=>`<input type="text" class="pf" data-p="${k}" value="${esc(P[k]||'')}" placeholder="${tr(k)}" aria-label="${tr(k)}">`).join('')+`</div>`+
-  `<h2>${tr('week')}</h2><p>${tr('weekHint')}</p>`+
-  ORDER.map(k=>`<label class="d" for="r${k}">${days[k]}</label><textarea id="r${k}" data-d="${k}" placeholder="${tr('linePh')}">${esc((S.routines[k]||[]).join('\n'))}</textarea>`).join('');
+  `<h2>${tr('week')}</h2><p>${tr('weekHint')}</p><div class="wkgrid">`+
+  ORDER.map(k=>`<div class="wkday" data-wk="${k}"><label class="d" for="r${k}">${days[k]}<span class="wktag" hidden></span></label><textarea id="r${k}" data-d="${k}" placeholder="${tr('linePh')}">${esc((S.routines[k]||[]).join('\n'))}</textarea></div>`).join('')+`</div>`;
+  markActiveDay();
 }
 function refresh(){renderSetup();renderJournal();renderNote()}
 
@@ -377,15 +399,28 @@ function doCarry(){
   save();renderNote();
   showGreet('→ '+parse(k).toLocaleDateString(loc(),{weekday:'long'})+': '+(added?tr('moved',{n:added}):tr('there')));
 }
-function showGreet(msg){
-  greet=msg;const g=++gTok;
+function bannerHtml(){
+  if(!greet)return '';
+  const b=greetAct?`<button id="${greetAct.id}"${greetAct.kind?` data-sk="${greetAct.kind}"`:''}>${esc(greetAct.label)}</button>`:'';
+  return `<div class="alert ok"><span>${esc(greet)}</span>${b}</div>`;
+}
+function showGreet(msg,act,ms){
+  greet=msg;greetAct=act||null;const g=++gTok;
   noteEl.querySelectorAll('.alert').forEach(a=>a.remove());
-  noteEl.insertAdjacentHTML('afterbegin',`<div class="alert ok"><span>${esc(msg)}</span></div>`);
-  setTimeout(()=>{if(g===gTok){greet='';const el=noteEl.querySelector('.alert.ok');if(el)el.remove()}},4000);
+  noteEl.insertAdjacentHTML('afterbegin',bannerHtml());
+  setTimeout(()=>{if(g===gTok){greet='';greetAct=null;const el=noteEl.querySelector('.alert.ok');if(el)el.remove()}},ms||4500);
+}
+async function shareReport(kind){
+  const text=report(kind);
+  const mobile=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
+  if(mobile&&navigator.share){
+    try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}
+  }
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener');
 }
 async function sendReport(kind,btn){
   if(!await copyText(report(kind),btn))return;
-  showGreet(kind==='pagi'?'Selamat bekerja!':'Selamat beristirahat!');
+  showGreet(kind==='pagi'?'Selamat bekerja!':'Selamat beristirahat!',{id:'shareWa',label:tr('wa'),kind},5000);
 }
 function markSeen(){
   const t=today();S.seen=S.seen||{};S.snap=S.snap||{};let ch=false;
@@ -537,8 +572,12 @@ noteEl.addEventListener('click',e=>{
     renderNote();
   }else if(t.dataset.del){
     const ex=S.extras[view]||[],i=ex.findIndex(x=>String(x.id)===t.dataset.del);
-    if(i>=0){let n=1;if(!ex[i].sub)while(ex[i+n]&&ex[i+n].sub)n++;ex.splice(i,n)}
-    save();renderNote();
+    if(i>=0){
+      let n=1;if(!ex[i].sub)while(ex[i+n]&&ex[i+n].sub)n++;
+      lastDel={date:view,idx:i,items:ex.splice(i,n)};
+      save();renderNote();
+      showGreet(tr('deleted'),{id:'undoDel',label:tr('undo')},5000);
+    }
   }else if(t.dataset.delr!==undefined){
     S.hidden=S.hidden||{};const h=S.hidden[view]=S.hidden[view]||[];
     if(!h.includes(t.dataset.delr))h.push(t.dataset.delr);
@@ -560,7 +599,13 @@ noteEl.addEventListener('click',e=>{
   else if(t.id==='addBtn')addTask();
   else if(t.id==='lapPagi')sendReport('pagi',t);
   else if(t.id==='lapSore')sendReport('sore',t);
-  else if(t.id==='carryBtn')openCarry();
+  else if(t.id==='shareBtn')shareReport(new Date().getHours()<13?'pagi':'sore');
+  else if(t.id==='shareWa')shareReport(t.dataset.sk||'pagi');
+  else if(t.id==='undoDel'&&lastDel){
+    const ex=S.extras[lastDel.date]=S.extras[lastDel.date]||[];
+    ex.splice(lastDel.idx,0,...lastDel.items);
+    lastDel=null;greet='';greetAct=null;save();renderNote();
+  }else if(t.id==='carryBtn')openCarry();
   else if(t.id==='carryNo'){carryList=null;renderNote()}
   else if(t.id==='carryGo')doCarry();
 });
