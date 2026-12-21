@@ -18,14 +18,11 @@ button,input,select,textarea{font-family:inherit}
 .bar{display:flex;justify-content:flex-start;align-items:center;gap:6px;margin-bottom:6px}
 .bar button{font:600 11px var(--f);background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:3px 10px;cursor:pointer;opacity:.85}
 #journalBtn{min-width:74px;text-align:center}
-.main{display:flex;justify-content:center;align-items:flex-start;gap:0;width:100%;transition:gap .32s cubic-bezier(.4,0,.2,1)}
-.main.open{gap:10px}
+.main{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .main[hidden]{display:none}
-.col{flex:0 1 520px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.setwrap{flex:0 0 0px;max-width:0;opacity:0;overflow:hidden;transform:translateX(-12px) scale(.98);transform-origin:left top;pointer-events:none;transition:flex-basis .32s cubic-bezier(.4,0,.2,1),max-width .32s cubic-bezier(.4,0,.2,1),max-height .32s cubic-bezier(.4,0,.2,1),opacity .24s ease,transform .32s cubic-bezier(.4,0,.2,1)}
-.main.open .setwrap{flex:0 1 520px;max-width:520px;opacity:1;transform:none;pointer-events:auto}
-@media (min-width:760px){.setwrap .setup{min-width:340px}}
-@media (max-width:759px){.main{flex-direction:column;align-items:center}.setwrap{width:100%;max-width:520px;flex:none;max-height:0;transform:translateY(-8px)}.main.open .setwrap{max-width:520px;max-height:1400px;transform:none}}
+.col{width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.setwrap{width:100%;max-width:520px;max-height:0;opacity:0;overflow:hidden;transform:translateY(-8px);pointer-events:none;margin-top:-10px;transition:max-height .32s cubic-bezier(.4,0,.2,1),opacity .24s ease,transform .32s cubic-bezier(.4,0,.2,1),margin .32s cubic-bezier(.4,0,.2,1)}
+.main.open .setwrap{max-height:1400px;opacity:1;transform:none;pointer-events:auto;margin-top:0}
 .sticky{background:var(--note);color:var(--ink);padding:clamp(9px,2.6vw,15px);box-shadow:var(--shadow);border-radius:8px;position:relative;min-width:0}
 .sticky.blue{background:var(--note2)}
 .up{background:var(--note2)}
@@ -44,12 +41,15 @@ button,input,select,textarea{font-family:inherit}
 .updl{background:none;border:0;padding:0;color:var(--ink);font:700 12px var(--f);cursor:pointer;text-align:left}
 .updl:hover{text-decoration:underline}
 .updl span{font:500 11px var(--f);color:var(--soft);margin-left:5px}
+.uprs{background:none;border:0;color:var(--soft);font:600 10.5px var(--f);cursor:pointer;padding:0}
+.uprs:hover{color:var(--ink)}
 .uplist{list-style:none;margin:0 0 5px;padding:0}
-.uplist li{border:0;padding:1.5px 0;gap:6px;align-items:flex-start;font:500 12px/1.35 var(--f)}
+.uplist li{border:0;padding:2px 0;gap:5px;align-items:center;font:500 12px/1.35 var(--f)}
 .uplist li.sb{padding-left:14px;color:var(--soft)}
 .uplist .dot{flex:none;color:var(--soft);font:700 12px var(--f);line-height:1.3}
 .uplist .t{flex:1;min-width:0;overflow-wrap:anywhere}
-.uplist .x{padding:0 3px;line-height:1}
+.uplist .ed{margin:0;padding:3px 7px;font-size:12px}
+.uplist .x{padding:2px 3px;line-height:1}
 .upempty{margin:0 0 5px;font:400 11.5px var(--f);color:var(--soft)}
 .upadd{display:flex;gap:5px}
 .upadd input{flex:1;min-width:0;font:500 12px var(--f);color:var(--ink);background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
@@ -207,9 +207,9 @@ input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
   <div class="main" id="main">
     <div class="col" id="leftCol">
       <div class="sticky" id="note"></div>
+      <div class="setwrap" id="setwrap"><div class="sticky blue setup" id="setup"></div></div>
       <div class="sticky up" id="upcoming"></div>
     </div>
-    <div class="setwrap"><div class="sticky blue setup" id="setup"></div></div>
   </div>
   <div class="jr" id="journal" hidden></div>
   <input type="file" id="imp" accept=".json,application/json" hidden>
@@ -412,7 +412,17 @@ function renderSetup(){
   ORDER.map(k=>`<div class="wkday${k===0?' sun':''}" data-wk="${k}"><label class="d" for="r${k}">${days[k]}<span class="wktag" hidden></span></label><textarea id="r${k}" data-d="${k}" placeholder="${tr('linePh')}">${esc((S.routines[k]||[]).join('\n'))}</textarea></div>`).join('')+`</div></div>`:'');
   markActiveDay();
 }
-let upOpen=false;
+let upOpen=false,upEdit=null;
+function commitUp(val){
+  if(!upEdit)return;
+  const {date,key}=upEdit;val=val.trim();
+  const it=dayItems(date).find(i=>i.key===key);
+  if(it){
+    if(it.src==='r'){const m=S.renames[date]=S.renames[date]||{};if(!val||val===it.orig)delete m[key];else m[key]=val}
+    else{const x=(S.extras[date]||[]).find(x=>x.id===it.id);if(x&&val)x.text=val}
+  }
+  upEdit=null;save();if(view===date)renderNote();renderUpcoming();
+}
 function renderUpcoming(focusDate){
   const el=$('upcoming');if(!el)return;
   const base=parse(today()),days=[];let total=0;
@@ -425,12 +435,19 @@ function renderUpcoming(focusDate){
   let h=`<button class="uphead${upOpen?' open':''}" data-up-tog="1" aria-expanded="${upOpen}"><span class="upl">${svg('<path d="M9 6l6 6-6 6"/>')}${tr('upTitle')}</span>${total?`<span class="upcnt">${total}</span>`:''}</button>`;
   if(upOpen){
     h+=`<div class="upbody">`+days.map(({d,k,its})=>{
-      const list=its.length?`<ul class="uplist">`+its.map(it=>`<li class="${it.sub?'sb':''}"><span class="dot">${it.sub?'–':'•'}</span><span class="t">${esc(it.text)}</span>${it.src==='x'?`<button class="x" data-up-del="${k}|${it.id}" aria-label="${tr('del')}" title="${tr('del')}">${ICON_DEL}</button>`:''}</li>`).join('')+`</ul>`:`<p class="upempty">${tr('upEmpty')}</p>`;
-      return `<div class="upday${d.getDay()===0?' sun':''}"><div class="updh"><button class="updl" data-up-open="${k}" title="${tr('jEdit')}">${d.toLocaleDateString(loc(),{weekday:'long'})}<span>${d.toLocaleDateString(loc(),{day:'numeric',month:'short'})}</span></button></div>${list}<div class="upadd"><input type="text" maxlength="120" data-up-in="${k}" placeholder="${tr('upPh')}" aria-label="${tr('upPh')}"><button data-up-add="${k}" aria-label="${tr('add')}">+</button></div></div>`;
+      const hid=(S.hidden||{})[k]||[],hc=hid.length?parseRoutine(d).filter(r=>hid.includes(r.key)||(r.sub&&hid.includes(r.par))).length:0;
+      const list=its.length?`<ul class="uplist">`+its.map(it=>{
+        if(upEdit&&upEdit.date===k&&upEdit.key===it.key)return `<li class="${it.sub?'sb':''}"><span class="dot">${it.sub?'–':'•'}</span><input class="ed" id="upEdIn" value="${esc(it.text)}" maxlength="120" aria-label="${tr('rename')}"><button class="x" data-up-ok="1" aria-label="${tr('save')}">✓</button></li>`;
+        const delBtn=it.src==='x'?`<button class="x" data-up-del="${k}|${it.id}" aria-label="${tr('del')}" title="${tr('del')}">${ICON_DEL}</button>`:`<button class="x" data-up-delr="${k}|${esc(it.key)}" aria-label="${tr('delr')}" title="${tr('delr')}">${ICON_DEL}</button>`;
+        return `<li class="${it.sub?'sb':''}"><span class="dot">${it.sub?'–':'•'}</span><span class="t">${esc(it.text)}</span><button class="x" data-up-edit="${k}|${esc(it.key)}" aria-label="${tr('rename')}" title="${tr('rename')}">${ICON_EDIT}</button>${delBtn}</li>`;
+      }).join('')+`</ul>`:`<p class="upempty">${tr('upEmpty')}</p>`;
+      return `<div class="upday${d.getDay()===0?' sun':''}"><div class="updh"><button class="updl" data-up-open="${k}" title="${tr('jEdit')}">${d.toLocaleDateString(loc(),{weekday:'long'})}<span>${d.toLocaleDateString(loc(),{day:'numeric',month:'short'})}</span></button>${hc?`<button class="uprs" data-up-rs="${k}">${tr('restore',{n:hc})}</button>`:''}</div>${list}<div class="upadd"><input type="text" maxlength="120" data-up-in="${k}" placeholder="${tr('upPh')}" aria-label="${tr('upPh')}"><button data-up-add="${k}" aria-label="${tr('add')}">+</button></div></div>`;
     }).join('')+`</div>`;
   }
   el.innerHTML=h;
-  if(focusDate){const inp=el.querySelector(`input[data-up-in="${focusDate}"]`);if(inp)inp.focus()}
+  const ed=el.querySelector('#upEdIn');
+  if(ed){ed.focus();ed.select()}
+  else if(focusDate){const inp=el.querySelector(`input[data-up-in="${focusDate}"]`);if(inp)inp.focus()}
 }
 function addUpcomingPlan(k){
   const inp=$('upcoming').querySelector(`input[data-up-in="${k}"]`);if(!inp)return;
@@ -774,16 +791,33 @@ function addTask(){
 
 $('upcoming').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.upTog){upOpen=!upOpen;renderUpcoming()}
+  if(t.dataset.upTog){upOpen=!upOpen;upEdit=null;renderUpcoming()}
   else if(t.dataset.upOpen){view=t.dataset.upOpen;editing=null;renderNote();window.scrollTo({top:0,behavior:'smooth'})}
   else if(t.dataset.upAdd){addUpcomingPlan(t.dataset.upAdd)}
-  else if(t.dataset.upDel){
-    const [k,id]=t.dataset.upDel.split('|'),ex=S.extras[k]||[],i=ex.findIndex(x=>String(x.id)===id);
-    if(i>=0){let n=1;if(!ex[i].sub)while(ex[i+n]&&ex[i+n].sub)n++;ex.splice(i,n);save();if(view===k)renderNote();renderUpcoming()}
+  else if(t.dataset.upEdit){
+    const s=t.dataset.upEdit,p=s.indexOf('|');
+    upEdit={date:s.slice(0,p),key:s.slice(p+1)};renderUpcoming();
+  }else if(t.dataset.upOk){
+    const inp=$('upcoming').querySelector('#upEdIn');if(inp)commitUp(inp.value);
+  }else if(t.dataset.upDel){
+    const s=t.dataset.upDel,p=s.indexOf('|'),k=s.slice(0,p),id=s.slice(p+1),ex=S.extras[k]||[],i=ex.findIndex(x=>String(x.id)===id);
+    if(i>=0){let n=1;if(!ex[i].sub)while(ex[i+n]&&ex[i+n].sub)n++;ex.splice(i,n);upEdit=null;save();if(view===k)renderNote();renderUpcoming()}
+  }else if(t.dataset.upDelr){
+    const s=t.dataset.upDelr,p=s.indexOf('|'),k=s.slice(0,p),key=s.slice(p+1);
+    S.hidden=S.hidden||{};const h=S.hidden[k]=S.hidden[k]||[];
+    if(!h.includes(key))h.push(key);
+    upEdit=null;save();if(view===k)renderNote();renderUpcoming();
+  }else if(t.dataset.upRs){
+    const k=t.dataset.upRs;if(S.hidden)delete S.hidden[k];
+    save();if(view===k)renderNote();renderUpcoming();
   }
 });
 $('upcoming').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.dataset.upIn)addUpcomingPlan(e.target.dataset.upIn);
+  else if(e.target.id==='upEdIn'){
+    if(e.key==='Enter')commitUp(e.target.value);
+    else if(e.key==='Escape'){upEdit=null;renderUpcoming()}
+  }
 });
 
 $('setup').addEventListener('input',e=>{
@@ -810,7 +844,7 @@ if(window.documentPictureInPicture){
       const w=pip.document.createElement('div');w.className='wrap';w.appendChild(noteEl);w.appendChild(creditEl);
       pip.document.body.appendChild(w);
       pipDoc=pip.document;applyTheme();applyViews();renderNote();
-      pip.addEventListener('pagehide',()=>{pipDoc=null;$('upcoming').before(noteEl);$('imp').after(creditEl);applyViews();renderNote()});
+      pip.addEventListener('pagehide',()=>{pipDoc=null;$('setwrap').before(noteEl);$('imp').after(creditEl);applyViews();renderNote()});
     }catch(err){}
   };
 }
