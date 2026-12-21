@@ -373,7 +373,7 @@ function renderNote(refocus){
   const am=new Date().getHours()<13;
   const gear=pipDoc?'':`<button id="setBtn" class="${setOpen?'on':''}" title="${tr('setup')}" aria-label="${tr('setup')}" aria-expanded="${setOpen}">${ICON_GEAR}</button>`;
   let h=`<div class="head"><div class="when"><span class="dow">${d.toLocaleDateString(loc(),{weekday:'long'})}</span><span class="date">${d.toLocaleDateString(loc(),{day:'numeric',month:'short'})}</span></div>
-  <div class="nav"><button data-nav="-1" aria-label="${tr('prev')}">&lsaquo;</button>${isToday?'':`<button data-nav="0">${tr('today')}</button>`}<button data-nav="1" aria-label="${tr('next')}">&rsaquo;</button>${gear}</div></div>`;
+  <div class="nav">${isToday?'':`<button data-nav="0">${tr('today')}</button>`}<button data-nav="-1" aria-label="${tr('prev')}">&lsaquo;</button><button data-nav="1" aria-label="${tr('next')}">&rsaquo;</button>${gear}</div></div>`;
   h+=its.length?'<ul>'+its.map(row).join('')+'</ul>':`<p class="empty">${tr('empty')}</p>`;
   h+=`<div class="add"><input id="newTask" type="text" maxlength="120" placeholder="${tr('addPh')}" aria-label="${tr('taskAria')}"><button id="addBtn">${tr('add')}</button></div>`;
   const nc=noteCount(view),N=(S.notes||{})[view]||{};
