@@ -55,6 +55,11 @@ button,input,select,textarea{font-family:inherit}
 .upadd input{flex:1;min-width:0;font:500 12px var(--f);color:var(--ink);background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
 .upadd button{font:600 11.5px var(--f);background:var(--ink);color:var(--note2);border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
 .head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.head.hol .dow,.head.hol .date{color:#b91c1c}
+.hbadge{font:600 10px var(--f);background:#b91c1c;color:#fff;border-radius:8px;padding:1.5px 7px;line-height:1.3}
+.uphol{font:600 10px var(--f);color:#b91c1c;margin-left:5px}
+.jn.hol .jnd{color:#b91c1c}
+.jnhol{font:600 9.5px/1.25 var(--f);color:#b91c1c;margin-bottom:3px;overflow-wrap:anywhere}
 .when{display:flex;align-items:baseline;gap:2px 8px;flex-wrap:wrap;min-width:0}
 .dow{font:700 clamp(14px,4.4vw,17px)/1.2 var(--f);letter-spacing:-.01em}
 .date{font:500 12px var(--f);color:var(--soft)}
@@ -229,6 +234,11 @@ const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const STX={finish:'Finish',progress:'On Progress',hold:'Hold',reject:'Reject'};
 const ORDER=[1,2,3,4,5,6,0];
+const ID_HOL={
+  '2026-01-01':'Tahun Baru 2026','2026-01-16':'Isra Mikraj','2026-02-16':'Cuti Bersama Imlek','2026-02-17':'Tahun Baru Imlek','2026-03-18':'Cuti Bersama Nyepi','2026-03-19':'Hari Suci Nyepi','2026-03-20':'Cuti Bersama Idulfitri','2026-03-21':'Idulfitri 1447 H','2026-03-22':'Idulfitri 1447 H','2026-03-23':'Cuti Bersama Idulfitri','2026-03-24':'Cuti Bersama Idulfitri','2026-04-03':'Wafat Yesus Kristus','2026-04-05':'Paskah','2026-05-01':'Hari Buruh','2026-05-14':'Kenaikan Yesus Kristus','2026-05-15':'Cuti Bersama Kenaikan','2026-05-27':'Iduladha 1447 H','2026-05-28':'Cuti Bersama Iduladha','2026-05-31':'Hari Raya Waisak','2026-06-01':'Hari Lahir Pancasila','2026-06-16':'Tahun Baru Islam','2026-08-17':'Hari Kemerdekaan RI','2026-08-25':'Maulid Nabi','2026-12-24':'Cuti Bersama Natal','2026-12-25':'Hari Raya Natal',
+  '2027-01-01':'Tahun Baru 2027','2027-01-05':'Isra Mikraj','2027-02-05':'Cuti Bersama Imlek','2027-02-06':'Tahun Baru Imlek','2027-03-08':'Hari Suci Nyepi','2027-03-09':'Cuti Bersama Idulfitri','2027-03-10':'Idulfitri 1448 H','2027-03-11':'Idulfitri 1448 H','2027-03-12':'Cuti Bersama Idulfitri','2027-03-15':'Cuti Bersama Idulfitri','2027-03-25':'Cuti Bersama Wafat Yesus','2027-03-26':'Wafat Yesus Kristus','2027-03-28':'Paskah','2027-05-01':'Hari Buruh','2027-05-06':'Kenaikan Yesus Kristus','2027-05-17':'Iduladha 1448 H','2027-05-18':'Cuti Bersama Iduladha','2027-05-19':'Cuti Bersama Waisak','2027-05-20':'Hari Raya Waisak','2027-06-01':'Hari Lahir Pancasila','2027-06-06':'Tahun Baru Islam','2027-08-15':'Maulid Nabi','2027-08-17':'Hari Kemerdekaan RI','2027-12-24':'Cuti Bersama Natal','2027-12-25':'Hari Raya Natal','2027-12-26':'Isra Mikraj'
+};
+const holOf=k=>ID_HOL[k]||'';
 const THEMES={yellow:['#fde68a','#fef6d0'],blue:['#bfdbfe','#e0edff'],green:['#bbf7d0','#e1f9e9'],pink:['#fbcfe8','#fde6f2'],orange:['#fed7aa','#ffe8d1'],purple:['#ddd6fe','#ece8ff'],gray:['#e5e7eb','#f3f4f6']};
 let pipDoc=null;
 function applyTheme(){
@@ -372,7 +382,8 @@ function renderNote(refocus){
   const leaves=its.filter(i=>!i.hasSubs),total=leaves.length,dn=leaves.filter(i=>i.closed).length;
   const am=new Date().getHours()<13;
   const gear=pipDoc?'':`<button id="setBtn" class="${setOpen?'on':''}" title="${tr('setup')}" aria-label="${tr('setup')}" aria-expanded="${setOpen}">${ICON_GEAR}</button>`;
-  let h=`<div class="head"><div class="when"><span class="dow">${d.toLocaleDateString(loc(),{weekday:'long'})}</span><span class="date">${d.toLocaleDateString(loc(),{day:'numeric',month:'short'})}</span></div>
+  const hol=holOf(view),isRed=d.getDay()===0||!!hol;
+  let h=`<div class="head${isRed?' hol':''}"><div class="when"><span class="dow">${d.toLocaleDateString(loc(),{weekday:'long'})}</span><span class="date">${d.toLocaleDateString(loc(),{day:'numeric',month:'short'})}</span>${hol?`<span class="hbadge">${esc(hol)}</span>`:''}</div>
   <div class="nav">${isToday?'':`<button data-nav="0">${tr('today')}</button>`}<button data-nav="-1" aria-label="${tr('prev')}">&lsaquo;</button><button data-nav="1" aria-label="${tr('next')}">&rsaquo;</button>${gear}</div></div>`;
   h+=its.length?'<ul>'+its.map(row).join('')+'</ul>':`<p class="empty">${tr('empty')}</p>`;
   h+=`<div class="add"><input id="newTask" type="text" maxlength="120" placeholder="${tr('addPh')}" aria-label="${tr('taskAria')}"><button id="addBtn">${tr('add')}</button></div>`;
@@ -435,13 +446,14 @@ function renderUpcoming(focusDate){
   let h=`<button class="uphead${upOpen?' open':''}" data-up-tog="1" aria-expanded="${upOpen}"><span class="upl">${svg('<path d="M9 6l6 6-6 6"/>')}${tr('upTitle')}</span>${total?`<span class="upcnt">${total}</span>`:''}</button>`;
   if(upOpen){
     h+=`<div class="upbody">`+days.map(({d,k,its})=>{
+      const hol=holOf(k),isRed=d.getDay()===0||!!hol;
       const hid=(S.hidden||{})[k]||[],hc=hid.length?parseRoutine(d).filter(r=>hid.includes(r.key)||(r.sub&&hid.includes(r.par))).length:0;
       const list=its.length?`<ul class="uplist">`+its.map(it=>{
         if(upEdit&&upEdit.date===k&&upEdit.key===it.key)return `<li class="${it.sub?'sb':''}"><span class="dot">${it.sub?'–':'•'}</span><input class="ed" id="upEdIn" value="${esc(it.text)}" maxlength="120" aria-label="${tr('rename')}"><button class="x" data-up-ok="1" aria-label="${tr('save')}">✓</button></li>`;
         const delBtn=it.src==='x'?`<button class="x" data-up-del="${k}|${it.id}" aria-label="${tr('del')}" title="${tr('del')}">${ICON_DEL}</button>`:`<button class="x" data-up-delr="${k}|${esc(it.key)}" aria-label="${tr('delr')}" title="${tr('delr')}">${ICON_DEL}</button>`;
         return `<li class="${it.sub?'sb':''}"><span class="dot">${it.sub?'–':'•'}</span><span class="t">${esc(it.text)}</span><button class="x" data-up-edit="${k}|${esc(it.key)}" aria-label="${tr('rename')}" title="${tr('rename')}">${ICON_EDIT}</button>${delBtn}</li>`;
       }).join('')+`</ul>`:`<p class="upempty">${tr('upEmpty')}</p>`;
-      return `<div class="upday${d.getDay()===0?' sun':''}"><div class="updh"><button class="updl" data-up-open="${k}" title="${tr('jEdit')}">${d.toLocaleDateString(loc(),{weekday:'long'})}<span>${d.toLocaleDateString(loc(),{day:'numeric',month:'short'})}</span></button>${hc?`<button class="uprs" data-up-rs="${k}">${tr('restore',{n:hc})}</button>`:''}</div>${list}<div class="upadd"><input type="text" maxlength="120" data-up-in="${k}" placeholder="${tr('upPh')}" aria-label="${tr('upPh')}"><button data-up-add="${k}" aria-label="${tr('add')}">+</button></div></div>`;
+      return `<div class="upday${isRed?' sun':''}"><div class="updh"><button class="updl" data-up-open="${k}" title="${tr('jEdit')}">${d.toLocaleDateString(loc(),{weekday:'long'})}<span>${d.toLocaleDateString(loc(),{day:'numeric',month:'short'})}</span>${hol?`<span class="uphol">· ${esc(hol)}</span>`:''}</button>${hc?`<button class="uprs" data-up-rs="${k}">${tr('restore',{n:hc})}</button>`:''}</div>${list}<div class="upadd"><input type="text" maxlength="120" data-up-in="${k}" placeholder="${tr('upPh')}" aria-label="${tr('upPh')}"><button data-up-add="${k}" aria-label="${tr('add')}">+</button></div></div>`;
     }).join('')+`</div>`;
   }
   el.innerHTML=h;
@@ -602,11 +614,11 @@ function renderJGrid(){
     if(!keys.some(k=>has.has(k))&&(q||fmt(n)!==fmt(cur)))continue;
     g+=`<div class="jwl">${short(days[0])} – ${days[6].toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'})}</div>`;
     g+=days.map((x,i)=>{
-      const k=keys[i],tc=k===t?' today':'',at=`data-d="${k}" tabindex="0" title="${tr('jEdit')}" aria-label="${short(x)} – ${tr('jEdit')}"`;
-      if(!has.has(k))return `<div class="jn empty${tc}" ${at}><div class="jnh"><span class="jnd">${short(x)}</span></div></div>`;
+      const k=keys[i],hol=holOf(k),hc=(x.getDay()===0||hol)?' hol':'',tc=k===t?' today':'',tip=hol?`${hol} — ${tr('jEdit')}`:tr('jEdit'),at=`data-d="${k}" tabindex="0" title="${esc(tip)}" aria-label="${short(x)} – ${esc(tip)}"`;
+      if(!has.has(k))return `<div class="jn empty${tc}${hc}" ${at}><div class="jnh"><span class="jnd">${short(x)}</span></div>${hol?`<div class="jnhol">${esc(hol)}</div>`:''}</div>`;
       const full=dayItems(k),lv=full.filter(j=>!j.hasSubs),cl=lv.filter(j=>j.closed).length,N=(S.notes||{})[k]||{},nk=nl(N.k),ns=nl(N.s);
       const kn=(nk.length?`<div class="jk">❌ ${nk.map(hl).join('; ')}</div>`:'')+(ns.length?`<div class="jk">💡 ${ns.map(hl).join('; ')}</div>`:'');
-      return `<div class="jn${tc}" ${at}><div class="jnh"><span class="jnd">${short(x)}</span><span class="jnc">${cl}/${lv.length}</span></div><ul>${res[k].its.map(j=>`<li class="${j.sub?'sb':''}${j.hasSubs?' mn':''}${j.st==='finish'?' fin':''}"><i class="jm ${j.st}" title="${STX[j.st]}"></i><span class="t">${hl(j.text)}</span></li>`).join('')}</ul>${kn}<button data-jc="sore|${k}" data-l="LAP 🌙" title="${tr('copySore')}">LAP 🌙</button></div>`;
+      return `<div class="jn${tc}${hc}" ${at}><div class="jnh"><span class="jnd">${short(x)}</span><span class="jnc">${cl}/${lv.length}</span></div>${hol?`<div class="jnhol">${esc(hol)}</div>`:''}<ul>${res[k].its.map(j=>`<li class="${j.sub?'sb':''}${j.hasSubs?' mn':''}${j.st==='finish'?' fin':''}"><i class="jm ${j.st}" title="${STX[j.st]}"></i><span class="t">${hl(j.text)}</span></li>`).join('')}</ul>${kn}<button data-jc="sore|${k}" data-l="LAP 🌙" title="${tr('copySore')}">LAP 🌙</button></div>`;
     }).join('');
   }
   body.innerHTML=(q?`<div class="jcount">${tr('jFound')}: ${has.size}</div>`:'')+`<div class="jscroll"><div class="jw">${g}</div></div>`;
