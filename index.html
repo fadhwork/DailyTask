@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DailyTask</title>
+<meta name="v" content="2026.12.29.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -254,8 +255,8 @@ const L={
   allDone:'All done.',nOf:'{d} of {t} done',carry:'Move unfinished tasks to the next work day',
   cTitle:'Carry over to {day}',cHint:'Unfinished tasks are ticked. Untick any you want to leave.',cancel:'Cancel',cGo:'Carry over',moved:'{n} moved',there:'already there',
   rename:'Rename task',del:'Delete task',save:'Save',copyPagi:'Copy morning report',copySore:'Copy evening report with progress',
-  copied:'Copied ✓',fail:'Copy failed',active:'Active',deleted:'Task deleted',undo:'Undo',share:'Share / WhatsApp',sharePagi:'Send morning report to WhatsApp',shareSore:'Send evening report to WhatsApp',wa:'WhatsApp ↗',lapMode:'Report buttons',lapMin:'Minimal',lapFull:'Full',
-  mode:'Mode',modeHint:'PC: copy text only · WA: + WhatsApp button',obTitle:'Welcome to DailyTask',obSub:'Fill in a few details to get started.',obUse:'Usage',obSkip:'Skip',obStart:'Start',
+  copied:'Copied ✓',fail:'Copy failed',active:'Active',deleted:'Task deleted',undo:'Undo',share:'Share / WhatsApp',sharePagi:'Send morning report to WhatsApp',shareSore:'Send evening report to WhatsApp',wa:'WhatsApp ↗',lapMode:'Report buttons',lapMin:'Auto',lapFull:'All',
+  mode:'Mode',modeHint:'PC: copy text · HP: send to WhatsApp',obTitle:'Welcome to DailyTask',obSub:'Fill in a few details to get started.',obUse:'Usage',obSkip:'Skip',obStart:'Start',newVer:'New version available',reload:'Refresh',
   upTitle:'Next 7 days',upPh:'Add plan, or - sub item',upEmpty:'No plans yet.',
   report:'Report details',nama:'Name',jabatan:'Position',dept:'Department',
   week:'Weekly routine',weekHint:'One task per line. Start a line with - for a sub task.',linePh:'One task per line',
@@ -265,8 +266,8 @@ const L={
   allDone:'Semua selesai.',nOf:'{d} dari {t} selesai',carry:'Pindahkan tugas yang belum selesai ke hari kerja berikutnya',
   cTitle:'Pindahkan ke {day}',cHint:'Tugas yang belum selesai sudah tercentang. Hapus centang kalau tidak mau dipindahkan.',cancel:'Batal',cGo:'Pindahkan',moved:'{n} dipindah',there:'sudah ada',
   rename:'Ubah nama tugas',del:'Hapus tugas',save:'Simpan',copyPagi:'Salin laporan pagi',copySore:'Salin laporan sore beserta progres',
-  copied:'Tersalin ✓',fail:'Gagal menyalin',active:'Aktif',deleted:'Tugas dihapus',undo:'Batalkan',share:'Bagikan / WhatsApp',sharePagi:'Kirim laporan pagi ke WhatsApp',shareSore:'Kirim laporan sore ke WhatsApp',wa:'Kirim WA ↗',lapMode:'Tombol laporan',lapMin:'Minimalis',lapFull:'Lengkap',
-  mode:'Mode',modeHint:'PC: salin teks saja · WA: + tombol kirim WhatsApp',obTitle:'Selamat datang di DailyTask',obSub:'Isi detail singkat untuk memulai.',obUse:'Penggunaan',obSkip:'Lewati',obStart:'Mulai',
+  copied:'Tersalin ✓',fail:'Gagal menyalin',active:'Aktif',deleted:'Tugas dihapus',undo:'Batalkan',share:'Bagikan / WhatsApp',sharePagi:'Kirim laporan pagi ke WhatsApp',shareSore:'Kirim laporan sore ke WhatsApp',wa:'Kirim WA ↗',lapMode:'Tombol laporan',lapMin:'Auto',lapFull:'All',
+  mode:'Mode',modeHint:'PC: salin teks · HP: kirim ke WhatsApp',obTitle:'Selamat datang di DailyTask',obSub:'Isi detail singkat untuk memulai.',obUse:'Penggunaan',obSkip:'Lewati',obStart:'Mulai',newVer:'Versi baru tersedia',reload:'Muat ulang',
   upTitle:'Rencana 7 hari ke depan',upPh:'Tambah rencana, atau - sub item',upEmpty:'Belum ada rencana.',
   report:'Data laporan',nama:'Nama',jabatan:'Jabatan',dept:'Departemen',
   week:'Jadwal rutin mingguan',weekHint:'Satu tugas per baris. Awali dengan - untuk sub tugas.',linePh:'Satu tugas per baris',
@@ -276,7 +277,7 @@ const loc=()=>(L[S.lang]||L.en).loc;
 const DEF={
  lang:'id',
  lapMode:'min',
- mode:'wa',
+ mode:'hp',
  profile:{nama:'',jabatan:'',dept:''},
  routines:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]}};
 function load(){
@@ -382,11 +383,11 @@ const crow=(c,i)=>{
   return `<li class="${cl}"><label><input type="checkbox" data-c="${i}" ${c.on?'checked':''}><span class="box"></span><span class="txt">${esc(c.text)}</span></label></li>`;
 };
 
-let setOpen=false;
+let setOpen=false,hasUpdate=false;
 function renderNote(refocus){
   const d=parse(view),isToday=view===today(),its=dayItems(view);
   const leaves=its.filter(i=>!i.hasSubs),total=leaves.length,dn=leaves.filter(i=>i.closed).length;
-  const am=new Date().getHours()<13,showWa=S.mode!=='pc';
+  const am=new Date().getHours()<13,isHp=S.mode!=='pc';
   const hol=holOf(view),isRed=d.getDay()===0||!!hol;
   let h=`<div class="head${isRed?' hol':''}"><div class="when"><span class="dow">${d.toLocaleDateString(loc(),{weekday:'long'})}</span><span class="date">${d.toLocaleDateString(loc(),{day:'numeric',month:'short'})}</span>${hol?`<span class="hbadge">${esc(hol)}</span>`:''}</div>
   <div class="nav">${isToday?'':`<button data-nav="0">${tr('today')}</button>`}<button data-nav="-1" aria-label="${tr('prev')}">&lsaquo;</button><button data-nav="1" aria-label="${tr('next')}">&rsaquo;</button></div></div>`;
@@ -398,17 +399,21 @@ function renderNote(refocus){
   if(notesOpen)h+=`<div class="notes"><label for="nk">${tr('kend')}</label><textarea id="nk" data-n="k" placeholder="${tr('nph')}">${esc(N.k||'')}</textarea><label for="ns">${tr('solu')}</label><textarea id="ns" data-n="s" placeholder="${tr('nph')}">${esc(N.s||'')}</textarea></div>`;
   let lapBtns='';
   if(S.lapMode==='full'){
-    lapBtns=`<button id="lapPagi" data-l="LAP ☀️" title="${tr('copyPagi')}"${am?'':' class="alt"'}>LAP ☀️</button><button id="lapSore" data-l="LAP 🌙" title="${tr('copySore')}"${am?' class="alt"':''}>LAP 🌙</button>`+
-      (showWa?`<button id="sharePagi" class="alt wa" title="${tr('sharePagi')}" aria-label="${tr('sharePagi')}">LAP ☀️ ${ICON_WA}</button><button id="shareSore" class="alt wa" title="${tr('shareSore')}" aria-label="${tr('shareSore')}">LAP 🌙 ${ICON_WA}</button>`:'');
+    lapBtns=isHp
+      ?`<button id="sharePagi" class="wa${am?'':' alt'}" title="${tr('sharePagi')}" aria-label="${tr('sharePagi')}">LAP ☀️ ${ICON_WA}</button><button id="shareSore" class="wa${am?' alt':''}" title="${tr('shareSore')}" aria-label="${tr('shareSore')}">LAP 🌙 ${ICON_WA}</button>`
+      :`<button id="lapPagi" data-l="LAP ☀️" title="${tr('copyPagi')}"${am?'':' class="alt"'}>LAP ☀️</button><button id="lapSore" data-l="LAP 🌙" title="${tr('copySore')}"${am?' class="alt"':''}>LAP 🌙</button>`;
   }else{
-    lapBtns=am
-      ?`<button id="lapPagi" data-l="LAP ☀️" title="${tr('copyPagi')}">LAP ☀️</button>`+(showWa?`<button id="shareBtn" class="alt wa" title="${tr('sharePagi')}" aria-label="${tr('sharePagi')}">LAP ☀️ ${ICON_WA}</button>`:'')
-      :`<button id="lapSore" data-l="LAP 🌙" title="${tr('copySore')}">LAP 🌙</button>`+(showWa?`<button id="shareBtn" class="alt wa" title="${tr('shareSore')}" aria-label="${tr('shareSore')}">LAP 🌙 ${ICON_WA}</button>`:'');
+    lapBtns=isHp
+      ?(am?`<button id="shareBtn" class="wa" title="${tr('sharePagi')}" aria-label="${tr('sharePagi')}">LAP ☀️ ${ICON_WA}</button>`
+          :`<button id="shareBtn" class="wa" title="${tr('shareSore')}" aria-label="${tr('shareSore')}">LAP 🌙 ${ICON_WA}</button>`)
+      :(am?`<button id="lapPagi" data-l="LAP ☀️" title="${tr('copyPagi')}">LAP ☀️</button>`
+          :`<button id="lapSore" data-l="LAP 🌙" title="${tr('copySore')}">LAP 🌙</button>`);
   }
   h+=`<div class="foot"><span class="lft"><span class="prog">${total?(dn===total?tr('allDone'):tr('nOf',{d:dn,t:total})):''}</span>${total>dn?`<button id="carryBtn" class="alt" title="${tr('carry')}" aria-label="${tr('carry')}">${tr('cGo')} →</button>`:''}</span><span class="btns">${lapBtns}</span></div>`;
   if(total)h+=`<div class="bartrack"><i style="width:${Math.round(dn/total*100)}%"></i></div>`;
   const pop=carryList?`<div class="pop"><div class="popbox"><div class="pt">${tr('cTitle',{day:parse(carryTarget).toLocaleDateString(loc(),{weekday:'long'})})}</div><p>${tr('cHint')}</p><ul>${carryList.map(crow).join('')}</ul><div class="pb"><button id="carryNo">${tr('cancel')}</button><button id="carryGo">${tr('cGo')}</button></div></div></div>`:'';
-  noteEl.innerHTML=bannerHtml()+h+pop;
+  const upd=hasUpdate?`<div class="alert"><span>${tr('newVer')}</span><button id="reloadApp">${tr('reload')}</button></div>`:'';
+  noteEl.innerHTML=upd+bannerHtml()+h+pop;
   markActiveDay();
   const ed=noteEl.querySelector('#edIn');
   if(ed){ed.focus();ed.select()}else if(refocus)noteEl.querySelector('#newTask').focus();
@@ -426,12 +431,12 @@ function markActiveDay(){
 let wkOpen=false;
 function renderSetup(){
   $('floatBtn').textContent=tr('float');
-  const P=S.profile,days=L[S.lang].days,lm=S.lapMode==='full'?'full':'min',md=S.mode==='pc'?'pc':'wa';
+  const P=S.profile,days=L[S.lang].days,lm=S.lapMode==='full'?'full':'min',md=S.mode==='pc'?'pc':'hp';
   const wkCnt=ORDER.reduce((n,k)=>n+(S.routines[k]||[]).filter(t=>t.trim()).length,0);
   let h=`<button class="uphead${setOpen?' open':''}" data-set-tog="1" aria-expanded="${setOpen}"><span class="upl">${svg('<path d="M9 6l6 6-6 6"/>')}${tr('setup')}</span></button>`;
   if(setOpen){
     h+=`<div class="setbody"><div class="srow"><div><h2>Bahasa / Language</h2><div class="lsw" role="group" aria-label="Language"><button class="lswb${S.lang==='id'?' on':''}" data-lang="id" aria-pressed="${S.lang==='id'}">ID</button><button class="lswb${S.lang==='en'?' on':''}" data-lang="en" aria-pressed="${S.lang==='en'}">EN</button></div></div>`+
-    `<div><h2>${tr('mode')}</h2><div class="lsw" role="group" aria-label="${tr('mode')}"><button class="lswb${md==='pc'?' on':''}" data-md="pc" aria-pressed="${md==='pc'}">PC</button><button class="lswb${md==='wa'?' on':''}" data-md="wa" aria-pressed="${md==='wa'}">WA</button></div></div>`+
+    `<div><h2>${tr('mode')}</h2><div class="lsw" role="group" aria-label="${tr('mode')}"><button class="lswb${md==='pc'?' on':''}" data-md="pc" aria-pressed="${md==='pc'}">PC</button><button class="lswb${md==='hp'?' on':''}" data-md="hp" aria-pressed="${md==='hp'}">HP</button></div></div>`+
     `<div><h2>${tr('lapMode')}</h2><div class="lsw" role="group" aria-label="${tr('lapMode')}"><button class="lswb${lm==='min'?' on':''}" data-lm="min" aria-pressed="${lm==='min'}">${tr('lapMin')}</button><button class="lswb${lm==='full'?' on':''}" data-lm="full" aria-pressed="${lm==='full'}">${tr('lapFull')}</button></div></div>`+
     `<div><h2>${tr('color')}</h2><div class="sw">${Object.keys(THEMES).map(k=>`<button class="swb${S.theme===k?' on':''}" data-th="${k}" style="background:${THEMES[k][0]}" title="${L[S.lang].th[k]}" aria-label="${L[S.lang].th[k]}"></button>`).join('')}</div></div></div>`+
     `<h2>${tr('report')}</h2><div class="pfrow">`+
@@ -446,10 +451,10 @@ function renderSetup(){
 function renderOnboard(){
   const el=$('onboard');if(!el)return;
   if(S.onboarded){el.innerHTML='';return}
-  const P=S.profile,md=S.mode==='pc'?'pc':'wa';
+  const P=S.profile,md=S.mode==='pc'?'pc':'hp';
   el.innerHTML=`<div class="pop"><div class="popbox"><div class="pt">${tr('obTitle')}</div><p>${tr('obSub')}</p>`+
   `<div class="obrow"><div><h3>Bahasa / Language</h3><div class="lsw" role="group" aria-label="Language"><button class="lswb${S.lang==='id'?' on':''}" data-ob-lang="id">ID</button><button class="lswb${S.lang==='en'?' on':''}" data-ob-lang="en">EN</button></div></div>`+
-  `<div><h3>${tr('obUse')}</h3><div class="lsw" role="group" aria-label="${tr('obUse')}"><button class="lswb${md==='pc'?' on':''}" data-ob-md="pc">PC</button><button class="lswb${md==='wa'?' on':''}" data-ob-md="wa">WA</button></div></div></div>`+
+  `<div><h3>${tr('obUse')}</h3><div class="lsw" role="group" aria-label="${tr('obUse')}"><button class="lswb${md==='pc'?' on':''}" data-ob-md="pc">PC</button><button class="lswb${md==='hp'?' on':''}" data-ob-md="hp">HP</button></div></div></div>`+
   `<div class="obhint">${tr('modeHint')}</div>`+
   `<div class="obfield"><label>${tr('report')}</label>`+
   ['nama','jabatan','dept'].map(k=>`<input type="text" data-ob-p="${k}" value="${esc(P[k]||'')}" placeholder="${tr(k)}" aria-label="${tr(k)}">`).join('')+`</div>`+
@@ -546,7 +551,7 @@ function bannerHtml(){
 }
 function showGreet(msg,act,ms){
   greet=msg;greetAct=act||null;const g=++gTok;
-  noteEl.querySelectorAll('.alert').forEach(a=>a.remove());
+  noteEl.querySelectorAll('.alert.ok').forEach(a=>a.remove());
   noteEl.insertAdjacentHTML('afterbegin',bannerHtml());
   setTimeout(()=>{if(g===gTok){greet='';greetAct=null;const el=noteEl.querySelector('.alert.ok');if(el)el.remove()}},ms||4500);
 }
@@ -569,11 +574,24 @@ function markSeen(){
   if(!S.snap[t]){S.snap[t]=[...(S.routines[new Date().getDay()]||[])];ch=true}
   if(ch)save();
 }
+const APP_VER=document.querySelector('meta[name="v"]')?.content||'';
+async function checkUpdate(){
+  if(!APP_VER||hasUpdate||!location.protocol.startsWith('http'))return;
+  try{
+    const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const m=/<meta name="v" content="([^"]+)">/.exec(await r.text());
+    if(m&&m[1]&&m[1]!==APP_VER){hasUpdate=true;renderNote()}
+  }catch(_){}
+}
 let lastAm=new Date().getHours()<13;
 function tick(){
   const t=today(),am=new Date().getHours()<13;markSeen();
-  if(t!==lastToday){if(view===lastToday)view=t;lastToday=t;lastAm=am;editing=null;renderNote();renderUpcoming()}
-  else if(am!==lastAm){lastAm=am;renderNote()}
+  if(t!==lastToday){
+    if(hasUpdate&&!editing&&!upEdit){location.reload();return}
+    if(view===lastToday)view=t;lastToday=t;lastAm=am;editing=null;renderNote();renderUpcoming();
+    checkUpdate();
+  }else if(am!==lastAm){lastAm=am;renderNote()}
 }
 function commit(key,val){
   val=val.trim();
@@ -752,6 +770,7 @@ noteEl.addEventListener('click',e=>{
   }else if(t.id==='carryBtn')openCarry();
   else if(t.id==='carryNo'){carryList=null;renderNote()}
   else if(t.id==='carryGo')doCarry();
+  else if(t.id==='reloadApp')location.reload();
 });
 noteEl.addEventListener('change',e=>{
   const i=e.target;
@@ -912,6 +931,8 @@ if(window.documentPictureInPicture){
 
 markSeen();applyTheme();refresh();
 setInterval(tick,15000);tick();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();checkUpdate()}});
+setInterval(checkUpdate,900000);checkUpdate();
 </script>
 </body>
 </html>
