@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DailyTask</title>
-<meta name="v" content="2026.12.29.1">
+<meta name="v" content="2026.12.29.2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📝%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -130,11 +130,11 @@ li.drag{background:rgba(255,255,255,.5);box-shadow:0 4px 12px rgba(0,0,0,.22);bo
 .setup label.d{display:block;font:600 12px var(--f);margin:8px 0 3px}
 .setup textarea{min-height:60px;resize:vertical;line-height:1.4}
 .setup select{width:auto}
-.srow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.srow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .srow>div{min-width:0}
 .srow h2{margin-top:0}
 .lsw{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:rgba(255,255,255,.45)}
-.lswb{font:600 11.5px var(--f);background:none;border:0;color:var(--soft);padding:5px 11px;cursor:pointer;transition:background .15s,color .15s}
+.lswb{font:600 11.5px var(--f);background:none;border:0;color:var(--soft);padding:5px 9px;cursor:pointer;transition:background .15s,color .15s}
 .lswb.on{background:var(--ink);color:var(--note2)}
 .pfrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:5px}
 .setup .pfrow .pf{width:100%;min-width:0;margin-bottom:0}
@@ -159,8 +159,8 @@ li.drag{background:rgba(255,255,255,.5);box-shadow:0 4px 12px rgba(0,0,0,.22);bo
 .tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .notes label{display:block;font:600 11px var(--f);color:var(--soft);margin:7px 0 3px}
 .notes textarea{width:100%;min-height:46px;resize:vertical;font:500 12.5px/1.4 var(--f);color:var(--ink);background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
-.sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0;min-height:30px}
-.swb{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
+.sw{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0;min-height:28px}
+.swb{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
 .swb.on{box-shadow:0 0 0 2px var(--note2),0 0 0 4px var(--ink)}
 .jr{margin-top:8px}
 .jr h2{font:700 14px var(--f);margin:0 0 6px;letter-spacing:-.01em;color:var(--bar-ink)}
@@ -249,24 +249,24 @@ function applyTheme(){
   const t=THEMES[S.theme]||THEMES.yellow;
   [document,pipDoc].forEach(dc=>{if(dc){dc.documentElement.style.setProperty('--note',t[0]);dc.documentElement.style.setProperty('--note2',t[1])}});
 }
-const L={
- en:{loc:'en-GB',jEdit:'Open this day to edit',clear:'Clear filters',jSearch:'Search tasks, notes, status…',jNone:'No day matches.',jFound:'Days found',journal:'Journal',back:'Back',jEmpty:'No previous days saved yet.',jOpen:'Open',exTxt:'Export text',exJson:'Backup',imp:'Import',impAsk:'Replace all current data with this backup?',impBad:'This file is not a DailyTask backup.',color:'Note color',th:{yellow:'Yellow',blue:'Blue',green:'Green',pink:'Pink',orange:'Orange',purple:'Purple',gray:'Gray'},delr:'Remove from today',restore:'Restore deleted ({n})',ntl:'Kendala & Solusi',kend:'Kendala',solu:'Solusi',nph:'One per line',drag:'Drag to reorder',status:'Change status: On Progress, Hold, Reject',setup:'Setup',close:'Close',float:'Float',today:'Today',prev:'Previous day',next:'Next day',
+ const L={
+ en:{loc:'en-GB',lang:'Language',jEdit:'Open this day to edit',clear:'Clear filters',jSearch:'Search tasks, notes, status…',jNone:'No day matches.',jFound:'Days found',journal:'Journal',back:'Back',jEmpty:'No previous days saved yet.',jOpen:'Open',exTxt:'Export text',exJson:'Backup',imp:'Import',impAsk:'Replace all current data with this backup?',impBad:'This file is not a DailyTask backup.',color:'Color',th:{yellow:'Yellow',blue:'Blue',green:'Green',pink:'Pink',orange:'Orange',purple:'Purple',gray:'Gray'},delr:'Remove from today',restore:'Restore deleted ({n})',ntl:'Kendala & Solusi',kend:'Kendala',solu:'Solusi',nph:'One per line',drag:'Drag to reorder',status:'Change status: On Progress, Hold, Reject',setup:'Setup',close:'Close',float:'Float',today:'Today',prev:'Previous day',next:'Next day',
   empty:'No tasks for this day. Add one below, or set up your week in Setup.',addPh:'Add a task, or - sub task',add:'Add',taskAria:'New task',
   allDone:'All done.',nOf:'{d} of {t} done',carry:'Move unfinished tasks to the next work day',
   cTitle:'Carry over to {day}',cHint:'Unfinished tasks are ticked. Untick any you want to leave.',cancel:'Cancel',cGo:'Carry over',moved:'{n} moved',there:'already there',
   rename:'Rename task',del:'Delete task',save:'Save',copyPagi:'Copy morning report',copySore:'Copy evening report with progress',
-  copied:'Copied ✓',fail:'Copy failed',active:'Active',deleted:'Task deleted',undo:'Undo',share:'Share / WhatsApp',sharePagi:'Send morning report to WhatsApp',shareSore:'Send evening report to WhatsApp',wa:'WhatsApp ↗',lapMode:'Report buttons',lapMin:'Auto',lapFull:'All',
+  copied:'Copied ✓',fail:'Copy failed',active:'Active',deleted:'Task deleted',undo:'Undo',share:'Share / WhatsApp',sharePagi:'Send morning report to WhatsApp',shareSore:'Send evening report to WhatsApp',wa:'WhatsApp ↗',lapMode:'Buttons',lapMin:'Auto',lapFull:'All',
   mode:'Mode',modeHint:'PC: copy text · HP: send to WhatsApp',obTitle:'Welcome to DailyTask',obSub:'Fill in a few details to get started.',obUse:'Usage',obSkip:'Skip',obStart:'Start',newVer:'New version available',reload:'Refresh',
   upTitle:'Next 7 days',upPh:'Add plan, or - sub item',upEmpty:'No plans yet.',
   report:'Report details',nama:'Name',jabatan:'Position',dept:'Department',
   week:'Weekly routine',weekHint:'One task per line. Start a line with - for a sub task.',linePh:'One task per line',
   days:['Sunday (Minggu)','Monday (Senin)','Tuesday (Selasa)','Wednesday (Rabu)','Thursday (Kamis)','Friday (Jumat)','Saturday (Sabtu)']},
- id:{loc:'id-ID',jEdit:'Buka hari ini untuk diedit',clear:'Hapus filter',jSearch:'Cari tugas, catatan, status…',jNone:'Tidak ada hari yang cocok.',jFound:'Hari ditemukan',journal:'Journal',back:'Kembali',jEmpty:'Belum ada hari sebelumnya yang tersimpan.',jOpen:'Buka',exTxt:'Ekspor teks',exJson:'Cadangan',imp:'Impor',impAsk:'Ganti semua data saat ini dengan cadangan ini?',impBad:'File ini bukan cadangan DailyTask.',color:'Warna catatan',th:{yellow:'Kuning',blue:'Biru',green:'Hijau',pink:'Merah muda',orange:'Oranye',purple:'Ungu',gray:'Abu-abu'},delr:'Hapus dari hari ini',restore:'Pulihkan yang dihapus ({n})',ntl:'Kendala & Solusi',kend:'Kendala',solu:'Solusi',nph:'Satu per baris',drag:'Seret untuk mengubah urutan',status:'Ubah status: On Progress, Hold, Reject',setup:'Pengaturan',close:'Tutup',float:'Melayang',today:'Hari ini',prev:'Hari sebelumnya',next:'Hari berikutnya',
+ id:{loc:'id-ID',lang:'Bahasa',jEdit:'Buka hari ini untuk diedit',clear:'Hapus filter',jSearch:'Cari tugas, catatan, status…',jNone:'Tidak ada hari yang cocok.',jFound:'Hari ditemukan',journal:'Journal',back:'Kembali',jEmpty:'Belum ada hari sebelumnya yang tersimpan.',jOpen:'Buka',exTxt:'Ekspor teks',exJson:'Cadangan',imp:'Impor',impAsk:'Ganti semua data saat ini dengan cadangan ini?',impBad:'File ini bukan cadangan DailyTask.',color:'Warna',th:{yellow:'Kuning',blue:'Biru',green:'Hijau',pink:'Merah muda',orange:'Oranye',purple:'Ungu',gray:'Abu-abu'},delr:'Hapus dari hari ini',restore:'Pulihkan yang dihapus ({n})',ntl:'Kendala & Solusi',kend:'Kendala',solu:'Solusi',nph:'Satu per baris',drag:'Seret untuk mengubah urutan',status:'Ubah status: On Progress, Hold, Reject',setup:'Pengaturan',close:'Tutup',float:'Melayang',today:'Hari ini',prev:'Hari sebelumnya',next:'Hari berikutnya',
   empty:'Belum ada tugas hari ini. Tambah di bawah, atau atur jadwal di Pengaturan.',addPh:'Tambah tugas, atau - sub tugas',add:'Tambah',taskAria:'Tugas baru',
   allDone:'Semua selesai.',nOf:'{d} dari {t} selesai',carry:'Pindahkan tugas yang belum selesai ke hari kerja berikutnya',
   cTitle:'Pindahkan ke {day}',cHint:'Tugas yang belum selesai sudah tercentang. Hapus centang kalau tidak mau dipindahkan.',cancel:'Batal',cGo:'Pindahkan',moved:'{n} dipindah',there:'sudah ada',
   rename:'Ubah nama tugas',del:'Hapus tugas',save:'Simpan',copyPagi:'Salin laporan pagi',copySore:'Salin laporan sore beserta progres',
-  copied:'Tersalin ✓',fail:'Gagal menyalin',active:'Aktif',deleted:'Tugas dihapus',undo:'Batalkan',share:'Bagikan / WhatsApp',sharePagi:'Kirim laporan pagi ke WhatsApp',shareSore:'Kirim laporan sore ke WhatsApp',wa:'Kirim WA ↗',lapMode:'Tombol laporan',lapMin:'Auto',lapFull:'All',
+  copied:'Tersalin ✓',fail:'Gagal menyalin',active:'Aktif',deleted:'Tugas dihapus',undo:'Batalkan',share:'Bagikan / WhatsApp',sharePagi:'Kirim laporan pagi ke WhatsApp',shareSore:'Kirim laporan sore ke WhatsApp',wa:'Kirim WA ↗',lapMode:'Tombol',lapMin:'Auto',lapFull:'Lengkap',
   mode:'Mode',modeHint:'PC: salin teks · HP: kirim ke WhatsApp',obTitle:'Selamat datang di DailyTask',obSub:'Isi detail singkat untuk memulai.',obUse:'Penggunaan',obSkip:'Lewati',obStart:'Mulai',newVer:'Versi baru tersedia',reload:'Muat ulang',
   upTitle:'Rencana 7 hari ke depan',upPh:'Tambah rencana, atau - sub item',upEmpty:'Belum ada rencana.',
   report:'Data laporan',nama:'Nama',jabatan:'Jabatan',dept:'Departemen',
@@ -435,7 +435,7 @@ function renderSetup(){
   const wkCnt=ORDER.reduce((n,k)=>n+(S.routines[k]||[]).filter(t=>t.trim()).length,0);
   let h=`<button class="uphead${setOpen?' open':''}" data-set-tog="1" aria-expanded="${setOpen}"><span class="upl">${svg('<path d="M9 6l6 6-6 6"/>')}${tr('setup')}</span></button>`;
   if(setOpen){
-    h+=`<div class="setbody"><div class="srow"><div><h2>Bahasa / Language</h2><div class="lsw" role="group" aria-label="Language"><button class="lswb${S.lang==='id'?' on':''}" data-lang="id" aria-pressed="${S.lang==='id'}">ID</button><button class="lswb${S.lang==='en'?' on':''}" data-lang="en" aria-pressed="${S.lang==='en'}">EN</button></div></div>`+
+    h+=`<div class="setbody"><div class="srow"><div><h2>${tr('lang')}</h2><div class="lsw" role="group" aria-label="${tr('lang')}"><button class="lswb${S.lang==='id'?' on':''}" data-lang="id" aria-pressed="${S.lang==='id'}">ID</button><button class="lswb${S.lang==='en'?' on':''}" data-lang="en" aria-pressed="${S.lang==='en'}">EN</button></div></div>`+
     `<div><h2>${tr('mode')}</h2><div class="lsw" role="group" aria-label="${tr('mode')}"><button class="lswb${md==='pc'?' on':''}" data-md="pc" aria-pressed="${md==='pc'}">PC</button><button class="lswb${md==='hp'?' on':''}" data-md="hp" aria-pressed="${md==='hp'}">HP</button></div></div>`+
     `<div><h2>${tr('lapMode')}</h2><div class="lsw" role="group" aria-label="${tr('lapMode')}"><button class="lswb${lm==='min'?' on':''}" data-lm="min" aria-pressed="${lm==='min'}">${tr('lapMin')}</button><button class="lswb${lm==='full'?' on':''}" data-lm="full" aria-pressed="${lm==='full'}">${tr('lapFull')}</button></div></div>`+
     `<div><h2>${tr('color')}</h2><div class="sw">${Object.keys(THEMES).map(k=>`<button class="swb${S.theme===k?' on':''}" data-th="${k}" style="background:${THEMES[k][0]}" title="${L[S.lang].th[k]}" aria-label="${L[S.lang].th[k]}"></button>`).join('')}</div></div></div>`+
